@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PH Salary Calculator 2025–2026 | Take-Home Pay + Investment Projector</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f4f8;
+    color: #1a202c;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #1a3c6e, #2563eb);
+    color: white;
+    padding: 28px 24px 20px;
+    text-align: center;
+  }
+  header h1 { font-size: 1.7rem; font-weight: 700; margin-bottom: 4px; }
+  header p  { font-size: 0.85rem; opacity: 0.85; }
+  header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 0.75rem;
+    margin-top: 8px;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media(max-width:680px){ .container{ grid-template-columns:1fr; } }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+  }
+  .card.full { grid-column: 1 / -1; }
+
+  .card-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #2563eb;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #eff6ff;
+  }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 5px;
+    margin-top: 14px;
+  }
+  label:first-of-type { margin-top: 0; }
+
+  input[type=number], select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: #111827;
+    transition: border 0.2s;
+    background: #f9fafb;
+  }
+  input[type=number]:focus, select:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: white;
+  }
+
+  .input-prefix {
+    position: relative;
+  }
+  .input-prefix span {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6b7280;
+    font-weight: 600;
+    font-size: 0.9rem;
+    pointer-events: none;
+  }
+  .input-prefix input { padding-left: 28px; }
+
+  /* Results */
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 0.9rem;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-label { color: #374151; }
+  .result-label small { display: block; color: #9ca3af; font-size: 0.75rem; }
+  .result-value {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #111827;
+  }
+  .result-value.deduction { color: #dc2626; }
+  .result-value.highlight { color: #2563eb; font-size: 1.1rem; }
+  .result-value.takehome  { color: #16a34a; font-size: 1.2rem; }
+
+  .divider {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 14px 0;
+  }
+  .gross-row {
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .takehome-banner {
+    background: linear-gradient(135deg, #166534, #16a34a);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    color: white;
+    margin-top: 14px;
+  }
+  .takehome-banner .amount {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .takehome-banner .label { font-size: 0.8rem; opacity: 0.85; margin-bottom: 4px; }
+  .takehome-banner .annual { font-size: 0.85rem; opacity: 0.75; margin-top: 4px; }
+
+  /* Investment section */
+  .inv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  @media(max-width:500px){ .inv-grid{ grid-template-columns:1fr; } }
+
+  .inv-card {
+    background: #f0fdf4;
+    border: 1.5px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .inv-card .yr { font-size: 0.75rem; color: #15803d; font-weight: 700; margin-bottom: 4px; }
+  .inv-card .amt { font-size: 1.1rem; font-weight: 800; color: #166534; }
+  .inv-card .gain { font-size: 0.72rem; color: #16a34a; margin-top: 2px; }
+
+  /* Chart */
+  canvas { width: 100% !important; max-height: 220px; }
+
+  /* Tax breakdown bar */
+  .breakdown-bar {
+    height: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    margin: 14px 0 8px;
+  }
+  .breakdown-bar div { height: 100%; transition: width 0.5s; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.75rem;
+    margin-top: 6px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Toggle */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 0.85rem;
+  }
+  .toggle {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .toggle input { display: none; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #d1d5db;
+    border-radius: 22px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .slider:before {
+    content: "";
+    position: absolute;
+    width: 16px; height: 16px;
+    left: 3px; top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+  input:checked + .slider { background: #2563eb; }
+  input:checked + .slider:before { transform: translateX(18px); }
+
+  footer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: #6b7280;
+    padding: 16px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  footer a { color: #2563eb; text-decoration: none; }
+
+  .note-box {
+    background: #fefce8;
+    border: 1px solid #fde047;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.78rem;
+    color: #713f12;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🇵🇭 Philippine Salary Calculator 2025–2026</h1>
+  <p>Compute exact take-home pay with SSS · PhilHealth · Pag-IBIG · BIR (TRAIN Law)</p>
+  <div class="badge">github.com/cjombb</div>
+</header>
+
+<div class="container">
+
+  <!-- INPUT CARD -->
+  <div class="card">
+    <div class="card-title">📝 Your Details</div>
+
+    <label>Monthly Basic Salary (₱)</label>
+    <div class="input-prefix">
+      <span>₱</span>
+      <input type="number" id="salary" value="30000" min="0" oninput="calculate()">
+    </div>
+
+    <label>Monthly Non-Taxable Allowances (₱)
+      <span style="font-weight:400;color:#6b7280">e.g. meal, transport</span>
+    </label>
+    <div class="input-prefix">
+      <span>₱</span>
+      <input type="number" id="allowance" value="2000" min="0" oninput="calculate()">
+    </div>
+
+    <label>Employment Type</label>
+    <select id="emptype" onchange="calculate()">
+      <option value="employed">Regular Employee</option>
+      <option value="selfemployed">Self-Employed / Freelancer</option>
+    </select>
+
+    <label>Pay Frequency</label>
+    <select id="frequency" onchange="calculate()">
+      <option value="monthly">Monthly</option>
+      <option value="semimonthly">Semi-Monthly (2x/month)</option>
+    </select>
+
+    <div class="toggle-row">
+      <label class="toggle">
+        <input type="checkbox" id="include13th" checked onchange="calculate()">
+        <span class="slider"></span>
+      </label>
+      <span>Include 13th Month Pay in annual computation</span>
+    </div>
+
+    <div class="note-box">
+      💡 13th month pay up to ₱90,000 is tax-exempt under the TRAIN Law.
+    </div>
+  </div>
+
+  <!-- RESULTS CARD -->
+  <div class="card">
+    <div class="card-title">💰 Monthly Breakdown</div>
+
+    <div class="gross-row">
+      <span style="font-weight:600">Gross Monthly Income</span>
+      <span id="r_gross" style="font-weight:800;color:#2563eb;font-size:1.05rem">₱0</span>
+    </div>
+
+    <div class="result-row">
+      <div class="result-label">SSS Contribution<small>Employee share · 5% of MSC (2025 rate)</small></div>
+      <div class="result-value deduction" id="r_sss">-₱0</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">PhilHealth<small>Employee share · 2.5% of salary</small></div>
+      <div class="result-value deduction" id="r_phil">-₱0</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">Pag-IBIG (HDMF)<small>Employee share · 2% max ₱200 (2024 rate)</small></div>
+      <div class="result-value deduction" id="r_pag">-₱0</div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">Withholding Tax (BIR)<small>TRAIN Law brackets 2023–present</small></div>
+      <div class="result-value deduction" id="r_tax">-₱0</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="result-row">
+      <div class="result-label" style="font-weight:700">Total Deductions</div>
+      <div class="result-value deduction" id="r_total_ded">-₱0</div>
+    </div>
+
+    <div class="takehome-banner">
+      <div class="label">MONTHLY TAKE-HOME PAY</div>
+      <div class="amount" id="r_takehome">₱0</div>
+      <div class="annual" id="r_annual">Annual: ₱0 &nbsp;|&nbsp; Effective tax rate: 0%</div>
+    </div>
+  </div>
+
+  <!-- BREAKDOWN BAR CARD -->
+  <div class="card full">
+    <div class="card-title">📊 How Your Salary is Distributed</div>
+    <div class="breakdown-bar" id="breakdownBar">
+      <div id="bar_takehome" style="background:#16a34a"></div>
+      <div id="bar_tax"      style="background:#dc2626"></div>
+      <div id="bar_sss"      style="background:#2563eb"></div>
+      <div id="bar_phil"     style="background:#7c3aed"></div>
+      <div id="bar_pag"      style="background:#ea580c"></div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#16a34a"></div>Take-Home</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#dc2626"></div>Income Tax</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2563eb"></div>SSS</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div>PhilHealth</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ea580c"></div>Pag-IBIG</div>
+    </div>
+  </div>
+
+  <!-- INVESTMENT PROJECTOR -->
+  <div class="card full">
+    <div class="card-title">📈 Investment Projector — What If You Invest Part of Your Take-Home?</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div>
+        <label>% of Take-Home to Invest Monthly</label>
+        <input type="number" id="inv_pct" value="20" min="1" max="100" oninput="calculate()">
+      </div>
+      <div>
+        <label>Expected Annual Return (%)</label>
+        <input type="number" id="inv_rate" value="8" min="1" max="30" oninput="calculate()">
+      </div>
+    </div>
+
+    <div class="inv-grid" id="invGrid"></div>
+
+    <div class="note-box" style="margin-top:14px">
+      📌 Returns assume compound interest reinvested monthly. PH benchmark: PSE index ~8–10% historical average.
+      Please note that this is not financial advice and is intended as a guide only. Consult a licensed financial advisor for personalized recommendations.
+    </div>
+  </div>
+
+  <!-- ANNUAL SUMMARY -->
+  <div class="card full">
+    <div class="card-title">🗓️ Annual Summary</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px" id="annualSummary"></div>
+  </div>
+
+</div>
+
+<footer>
+  Built by <strong>cjombb</strong> · <a href="https://github.com/cjombb" target="_blank">github.com/cjombb</a><br>
+  Sources: <a href="https://www.bir.gov.ph" target="_blank">BIR TRAIN Law</a> ·
+  <a href="https://www.sss.gov.ph" target="_blank">SSS 2024 Contribution Schedule</a> ·
+  <a href="https://www.philhealth.gov.ph" target="_blank">PhilHealth Circular 2024</a> ·
+  <a href="https://www.pagibigfund.gov.ph" target="_blank">Pag-IBIG Fund</a><br><br>
+  Calculations updated for 2024 rates. Always verify with your HR/payroll officer.
+</footer>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// COMPUTATION ENGINE
+// ─────────────────────────────────────────────────────────────
+
+function computeSSS(salary) {
+  // 2025–2026 SSS: Employee pays 5% of Monthly Salary Credit
+  // MSC floor: ₱5,000 | MSC ceiling: ₱35,000
+  // (Rate increased from 4.5% to 5% effective Jan 2025 per RA 11199)
+  const MSC = Math.min(Math.max(salary, 5000), 35000);
+  return Math.round(MSC * 0.05);
+}
+
+function computePhilHealth(salary) {
+  // 2024 PhilHealth: 5% total, employee pays 2.5%
+  // Floor: ₱10,000 salary → ₱250 | Ceiling: ₱100,000 salary → ₱2,500
+  const base = Math.min(Math.max(salary, 10000), 100000);
+  return Math.round(base * 0.025);
+}
+
+function computePagIbig(salary) {
+  // Employee: 1% if ≤₱1,500 | 2% if >₱1,500
+  // Max Fund Salary raised to ₱10,000 → max contribution ₱200
+  // (Per Pag-IBIG Circular No. 460, effective Feb 2024)
+  if (salary <= 1500) return Math.round(salary * 0.01);
+  return Math.min(Math.round(salary * 0.02), 200);
+}
+
+function computeMonthlyTax(annualTaxableIncome) {
+  // BIR TRAIN Law brackets — 2023 to present (lower rates)
+  // Source: BIR Revenue Regulations No. 8-2018 (2023 onwards schedule)
+  let tax = 0;
+  const y = annualTaxableIncome;
+  if (y <= 250000)          tax = 0;
+  else if (y <= 400000)     tax = (y - 250000) * 0.15;
+  else if (y <= 800000)     tax = 22500  + (y - 400000)  * 0.20;
+  else if (y <= 2000000)    tax = 102500 + (y - 800000)  * 0.25;
+  else if (y <= 8000000)    tax = 402500 + (y - 2000000) * 0.30;
+  else                      tax = 2202500 + (y - 8000000) * 0.35;
+  return Math.round(tax / 12);
+}
+
+function fmt(n) {
+  return '₱' + Math.round(n).toLocaleString('en-PH');
+}
+
+function fmtPct(n) {
+  return (n * 100).toFixed(1) + '%';
+}
+
+function futureValue(monthlyPmt, annualRate, years) {
+  const r = annualRate / 100 / 12;
+  const n = years * 12;
+  return monthlyPmt * ((Math.pow(1 + r, n) - 1) / r);
+}
+
+function calculate() {
+  const salary    = parseFloat(document.getElementById('salary').value)    || 0;
+  const allowance = parseFloat(document.getElementById('allowance').value) || 0;
+  const invPct    = parseFloat(document.getElementById('inv_pct').value)   || 20;
+  const invRate   = parseFloat(document.getElementById('inv_rate').value)  || 8;
+  const inc13th   = document.getElementById('include13th').checked;
+
+  const grossMonthly = salary + allowance;
+
+  // Mandatory contributions (based on basic salary only)
+  const sss   = computeSSS(salary);
+  const phil  = computePhilHealth(salary);
+  const pag   = computePagIbig(salary);
+
+  // Taxable income for withholding = basic salary (non-taxable allowances excluded)
+  // Annualize → compute annual tax → divide by 12
+  const monthlyTaxableBase  = salary;
+  const annualTaxable       = monthlyTaxableBase * 12;
+  // 13th month: first ₱90,000 exempt, excess taxable
+  const thirteenthMonth     = inc13th ? salary : 0;
+  const taxable13th         = Math.max(thirteenthMonth - 90000, 0);
+  const totalAnnualTaxable  = annualTaxable + taxable13th;
+
+  const monthlyTax = computeMonthlyTax(totalAnnualTaxable);
+
+  const totalDeductions = sss + phil + pag + monthlyTax;
+  const takeHome        = grossMonthly - totalDeductions;
+
+  // Annual figures
+  const annualGross     = grossMonthly * 12 + (inc13th ? salary : 0);
+  const annualTakeHome  = takeHome * 12 + (inc13th ? salary : 0); // rough
+  const effectiveTaxRate = monthlyTax / grossMonthly;
+
+  // ── Update DOM ──────────────────────────────────────────────
+  document.getElementById('r_gross').textContent    = fmt(grossMonthly);
+  document.getElementById('r_sss').textContent      = '-' + fmt(sss);
+  document.getElementById('r_phil').textContent     = '-' + fmt(phil);
+  document.getElementById('r_pag').textContent      = '-' + fmt(pag);
+  document.getElementById('r_tax').textContent      = '-' + fmt(monthlyTax);
+  document.getElementById('r_total_ded').textContent= '-' + fmt(totalDeductions);
+  document.getElementById('r_takehome').textContent = fmt(takeHome);
+  document.getElementById('r_annual').textContent   =
+    `Annual est: ${fmt(annualTakeHome)}  ·  Effective tax rate: ${fmtPct(effectiveTaxRate)}`;
+
+  // ── Breakdown bar ───────────────────────────────────────────
+  const total = grossMonthly;
+  const pctOf = v => ((v / total) * 100).toFixed(2) + '%';
+  document.getElementById('bar_takehome').style.width = pctOf(takeHome);
+  document.getElementById('bar_tax').style.width      = pctOf(monthlyTax);
+  document.getElementById('bar_sss').style.width      = pctOf(sss);
+  document.getElementById('bar_phil').style.width     = pctOf(phil);
+  document.getElementById('bar_pag').style.width      = pctOf(pag);
+
+  // ── Investment projector ────────────────────────────────────
+  const monthlyInv = takeHome * (invPct / 100);
+  const years = [1, 3, 5, 10, 20];
+  const grid = document.getElementById('invGrid');
+  grid.style.gridTemplateColumns = `repeat(${years.length}, 1fr)`;
+  grid.innerHTML = years.map(yr => {
+    const fv   = futureValue(monthlyInv, invRate, yr);
+    const contributed = monthlyInv * yr * 12;
+    const gain = fv - contributed;
+    return `<div class="inv-card">
+      <div class="yr">${yr} YEAR${yr>1?'S':''}</div>
+      <div class="amt">${fmt(fv)}</div>
+      <div class="gain">+${fmt(gain)} interest</div>
+    </div>`;
+  }).join('');
+
+  // ── Annual summary tiles ────────────────────────────────────
+  const tiles = [
+    { label: 'Gross Annual Income',         value: fmt(annualGross) },
+    { label: 'Annual SSS',                  value: fmt(sss * 12) },
+    { label: 'Annual PhilHealth',           value: fmt(phil * 12) },
+    { label: 'Annual Pag-IBIG',             value: fmt(pag * 12) },
+    { label: 'Annual Income Tax',           value: fmt(monthlyTax * 12) },
+    { label: 'Est. Take-Home (Annual)',     value: fmt(annualTakeHome) },
+    { label: 'Monthly Investment Amount',   value: fmt(monthlyInv) },
+    { label: '10-Year Investment Value',    value: fmt(futureValue(monthlyInv, invRate, 10)) },
+  ];
+
+  document.getElementById('annualSummary').innerHTML = tiles.map(t => `
+    <div style="background:#1e3a5f;border-radius:10px;padding:14px 12px;text-align:center">
+      <div style="font-size:0.7rem;color:rgba(255,255,255,0.65);font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.05em">${t.label}</div>
+      <div style="font-size:1.05rem;font-weight:800;color:#ffffff">${t.value}</div>
+    </div>`).join('');
+}
+
+// Run on load
+calculate();
+</script>
+</body>
+</html>
