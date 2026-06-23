@@ -489,7 +489,7 @@ function calculate() {
   const annualTakeHome  = takeHome * 12 + (inc13th ? salary : 0); // rough
   const effectiveTaxRate = monthlyTax / grossMonthly;
 
-  // ── Update DOM ──────────────────────────────────────────────
+  //  Update DOM 
   document.getElementById('r_gross').textContent    = fmt(grossMonthly);
   document.getElementById('r_sss').textContent      = '-' + fmt(sss);
   document.getElementById('r_phil').textContent     = '-' + fmt(phil);
@@ -500,7 +500,7 @@ function calculate() {
   document.getElementById('r_annual').textContent   =
     `Annual est: ${fmt(annualTakeHome)}  ·  Effective tax rate: ${fmtPct(effectiveTaxRate)}`;
 
-  // ── Breakdown bar ───────────────────────────────────────────
+  //  Breakdown bar 
   const total = grossMonthly;
   const pctOf = v => ((v / total) * 100).toFixed(2) + '%';
   document.getElementById('bar_takehome').style.width = pctOf(takeHome);
@@ -509,7 +509,7 @@ function calculate() {
   document.getElementById('bar_phil').style.width     = pctOf(phil);
   document.getElementById('bar_pag').style.width      = pctOf(pag);
 
-  // ── Investment projector ────────────────────────────────────
+  //  Investment projector 
   const monthlyInv = takeHome * (invPct / 100);
   const years = [1, 3, 5, 10, 20];
   const grid = document.getElementById('invGrid');
@@ -525,7 +525,7 @@ function calculate() {
     </div>`;
   }).join('');
 
-  // ── Annual summary tiles ────────────────────────────────────
+  // Annual summary tiles 
   const tiles = [
     { label: 'Gross Annual Income',         value: fmt(annualGross) },
     { label: 'Annual SSS',                  value: fmt(sss * 12) },
